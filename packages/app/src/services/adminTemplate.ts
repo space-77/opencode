@@ -17,7 +17,7 @@ import type { AdminTemplate as types, __common__ } from "./types"
 export default class AdminTemplate extends ApiClient {
   /**
    * @summary api_management 推送模型清单并同步到模板与用户配置
-   * @description 接收 api_management /v1/models 原生结构的模型清单：转换为 provider.zhiyuan 后与模板比对，有变化才原子写入 temp/opencode/opencode.jsonc；再按范围（默认全部，可用 userIds 指定）下发到各 userData/{uid}/config；最后对 opencode.jsonc 有变化的用户容器批量热重载（不重启）。同一份清单重复推送幂等：不写文件、不备份、不热重载。返回模板结果、逐用户明细、逐容器明细。
+   * @description 接收 api_management /v1/models 原生结构的模型清单：转换为 providers.zhiyuan（v2 canonical）后与模板比对，有变化才原子写入 temp/opencode/opencode.jsonc（存量 v1 形状模板自动迁移）；再按范围（默认全部，可用 userIds 指定）下发到各 userData/{uid}/config；最后对配置有变化的用户容器验证模型清单生效——容器内 v2 原生监听配置变更，默认零容器调用即生效，验证超时才升级无重启 reload 兜底。同一份清单重复推送幂等：不写文件、不备份、零容器调用。返回模板结果、逐用户明细、逐容器生效明细。
    */
   modelPushSyncController(body: __common__.ModelPushSyncDto) {
     const url = "/admin-template/models/sync"
