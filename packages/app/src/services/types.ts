@@ -3117,11 +3117,6 @@ You are an opencode agent...
          * @description 模型服务 baseURL
          */
         baseURL: string
-        /**
-         * @example http://192.168.1.24:8020/maximum/v1
-         * @description 模型服务 baseURL
-         */
-        baseURL: string
       }
       /**
        * @description 模型集合（键为上游 id）
