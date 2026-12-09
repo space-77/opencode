@@ -43,6 +43,7 @@ export namespace EnumLists {
     "model_sync" = "model_sync",
     "cfg_batch_sync" = "cfg_batch_sync",
     "ct_batch_restart" = "ct_batch_restart",
+    "offline_write" = "offline_write",
   }
   export enum OperationResult {
     "success" = "success",
@@ -117,37 +118,125 @@ export namespace EnumLists {
     "pip" = "pip",
     "linux" = "linux",
   }
-  export enum FileName {
-    "AGENTS.md" = "AGENTS.md",
-    "opencode.jsonc" = "opencode.jsonc",
-    "userinfo.jsonc" = "userinfo.jsonc",
-  }
-  export enum Status1 {
-    "pending" = "pending",
-    "active" = "active",
-    "completed" = "completed",
-    "skipped" = "skipped",
-  }
-  export enum Status2 {
-    "pending" = "pending",
-    "active" = "active",
-    "completed" = "completed",
-    "skipped" = "skipped",
-  }
-  export enum Type11 {
-    "positive" = "positive",
-    "negative" = "negative",
-  }
-  export enum Type12 {
-    "npm" = "npm",
-    "pip" = "pip",
-    "linux" = "linux",
+  export enum Strategy {
+    "index" = "index",
+    "native" = "native",
   }
   export enum Mirror {
     "apt" = "apt",
     "pip" = "pip",
     "npm" = "npm",
     "cdn" = "cdn",
+  }
+  export enum Name {
+    "apt" = "apt",
+    "pip" = "pip",
+    "npm" = "npm",
+    "cdn" = "cdn",
+  }
+  export enum TaskTypes {
+    "collect" = "collect",
+    "export" = "export",
+    "import" = "import",
+  }
+  export enum TaskStatuses {
+    "queued" = "queued",
+    "running" = "running",
+    "succeeded" = "succeeded",
+    "failed" = "failed",
+    "canceled" = "canceled",
+  }
+  export enum TaskStages {
+    "preparing" = "preparing",
+    "resolving" = "resolving",
+    "downloading" = "downloading",
+    "packing" = "packing",
+    "installing" = "installing",
+    "finishing" = "finishing",
+  }
+  export enum Type11 {
+    "collect" = "collect",
+    "export" = "export",
+    "import" = "import",
+  }
+  export enum Status1 {
+    "queued" = "queued",
+    "running" = "running",
+    "succeeded" = "succeeded",
+    "failed" = "failed",
+    "canceled" = "canceled",
+  }
+  export enum Stage {
+    "preparing" = "preparing",
+    "resolving" = "resolving",
+    "downloading" = "downloading",
+    "packing" = "packing",
+    "installing" = "installing",
+    "finishing" = "finishing",
+  }
+  export enum ResultKind {
+    "json" = "json",
+    "stream" = "stream",
+  }
+  export enum SchemaVersion {
+    "v1" = "v1",
+  }
+  export enum SchemaVersion1 {
+    "v2" = "v2",
+  }
+  export enum SchemaVersion2 {
+    "v2" = "v2",
+  }
+  export enum FileName {
+    "AGENTS.md" = "AGENTS.md",
+    "opencode.jsonc" = "opencode.jsonc",
+    "userinfo.jsonc" = "userinfo.jsonc",
+  }
+  export enum ResultMode {
+    "json" = "json",
+    "file" = "file",
+  }
+  export enum Result {
+    "success" = "success",
+    "failed" = "failed",
+  }
+  export enum Status2 {
+    "running" = "running",
+    "success" = "success",
+    "failed" = "failed",
+  }
+  export enum Status3 {
+    "pending" = "pending",
+    "active" = "active",
+    "completed" = "completed",
+    "skipped" = "skipped",
+  }
+  export enum Status4 {
+    "pending" = "pending",
+    "active" = "active",
+    "completed" = "completed",
+    "skipped" = "skipped",
+  }
+  export enum Type12 {
+    "positive" = "positive",
+    "negative" = "negative",
+  }
+  export enum Type13 {
+    "npm" = "npm",
+    "pip" = "pip",
+    "linux" = "linux",
+  }
+  export enum Type14 {
+    "collect" = "collect",
+    "export" = "export",
+    "import" = "import",
+  }
+  export enum Status5 {
+    "queued" = "queued",
+    "running" = "running",
+    "succeeded" = "succeeded",
+    "failed" = "failed",
+    "canceled" = "canceled",
   }
 }
 
@@ -2680,6 +2769,958 @@ You are an opencode agent...
     }
   }
 
+  export interface CollectOptionsDto {
+    /**
+     * @description 仅预览，不下载/不写产物
+     */
+    dryRun?: boolean
+    /**
+     * @description 输出详细日志（cdn 收集器不支持）
+     */
+    verbose?: boolean
+    /**
+     * @description 跳过 TLS 证书校验
+     */
+    insecure?: boolean
+    /**
+     * @example amd64
+     * @description apt：目标架构
+     */
+    arch?: string
+    /**
+     * @example resolute,resolute-security,resolute-updates
+     * @description apt：发行版 pocket，逗号分隔
+     */
+    suites?: string
+    /**
+     * @example main,universe,multiverse
+     * @description apt：组件，逗号分隔
+     */
+    components?: string
+    /**
+     * @example index
+     * @description apt：闭包求解策略
+     */
+    strategy?: EnumLists.Strategy
+    /**
+     * @description apt：是否纳入 Recommends（须与目标容器 apt 配置一致）
+     */
+    installRecommends?: boolean
+    /**
+     * @example https://mirrors.aliyun.com/ubuntu
+     * @description apt：上游 Ubuntu 镜像源
+     */
+    mirrorUrl?: string
+    /**
+     * @description apt：pool 中出现上游索引未命中的 deb 时仅告警跳过
+     */
+    allowUnindexed?: boolean
+    /**
+     * @example https://mirrors.aliyun.com/pypi/simple/
+     * @description pip：上游 PyPI simple 索引
+     */
+    index?: string
+    /**
+     * @example 3.14
+     * @description pip：目标 Python 版本
+     */
+    pythonVersion?: string
+    /**
+     * @example manylinux2014_x86_64
+     * @description pip：目标 wheel 平台
+     */
+    platform?: string
+    /**
+     * @example http://verdaccio:4873
+     * @description npm/cdn：registry 地址（npm 默认取 NPM_MIRROR_URL）
+     */
+    registry?: string
+    /**
+     * @description npm/导入：verdaccio 用户名
+     */
+    username?: string
+    /**
+     * @description npm/导入：verdaccio 密码（npm 收集走 NPM_PASSWORD 环境变量，不出现在进程参数）
+     */
+    password?: string
+    /**
+     * @description npm/导入：verdaccio JWT token，优先于用户名密码
+     */
+    token?: string
+    /**
+     * @description 【已废弃】npm 收集不再调用 Go 收集器，安装即完成收集；传入任何平台都会返回 400
+     */
+    collectOnly?: boolean
+    /**
+     * @description cdn：已存在时强制重新收集
+     */
+    force?: boolean
+  }
+
+  export interface CollectDependencyDto {
+    /**
+     * @example apt
+     * @description 目标平台
+     */
+    mirror: EnumLists.Mirror
+    /**
+     * @example curl,sl
+     * @description 依赖清单，apt/pip/cdn 必填（1–200 项）；cdn 支持 name@version，pip 支持版本规格与 extras
+     */
+    packages?: Array<string>
+    /**
+     * @example /srv/project
+     * @description 【已废弃】npm 收集改用服务端专用临时项目（每次重建干净 package.json 后安装依赖），此字段被忽略；保留仅为兼容旧客户端
+     */
+    projectDir?: string
+    /**
+     * @description 平台专属选项；传入该平台不支持的选项会返回 400
+     */
+    options?: {
+      /**
+       * @description 仅预览，不下载/不写产物
+       */
+      dryRun?: boolean
+      /**
+       * @description 输出详细日志（cdn 收集器不支持）
+       */
+      verbose?: boolean
+      /**
+       * @description 跳过 TLS 证书校验
+       */
+      insecure?: boolean
+      /**
+       * @example amd64
+       * @description apt：目标架构
+       */
+      arch?: string
+      /**
+       * @example resolute,resolute-security,resolute-updates
+       * @description apt：发行版 pocket，逗号分隔
+       */
+      suites?: string
+      /**
+       * @example main,universe,multiverse
+       * @description apt：组件，逗号分隔
+       */
+      components?: string
+      /**
+       * @example index
+       * @description apt：闭包求解策略
+       */
+      strategy?: Strategy
+      /**
+       * @description apt：是否纳入 Recommends（须与目标容器 apt 配置一致）
+       */
+      installRecommends?: boolean
+      /**
+       * @example https://mirrors.aliyun.com/ubuntu
+       * @description apt：上游 Ubuntu 镜像源
+       */
+      mirrorUrl?: string
+      /**
+       * @description apt：pool 中出现上游索引未命中的 deb 时仅告警跳过
+       */
+      allowUnindexed?: boolean
+      /**
+       * @example https://mirrors.aliyun.com/pypi/simple/
+       * @description pip：上游 PyPI simple 索引
+       */
+      index?: string
+      /**
+       * @example 3.14
+       * @description pip：目标 Python 版本
+       */
+      pythonVersion?: string
+      /**
+       * @example manylinux2014_x86_64
+       * @description pip：目标 wheel 平台
+       */
+      platform?: string
+      /**
+       * @example http://verdaccio:4873
+       * @description npm/cdn：registry 地址（npm 默认取 NPM_MIRROR_URL）
+       */
+      registry?: string
+      /**
+       * @description npm/导入：verdaccio 用户名
+       */
+      username?: string
+      /**
+       * @description npm/导入：verdaccio 密码（npm 收集走 NPM_PASSWORD 环境变量，不出现在进程参数）
+       */
+      password?: string
+      /**
+       * @description npm/导入：verdaccio JWT token，优先于用户名密码
+       */
+      token?: string
+      /**
+       * @description 【已废弃】npm 收集不再调用 Go 收集器，安装即完成收集；传入任何平台都会返回 400
+       */
+      collectOnly?: boolean
+      /**
+       * @description cdn：已存在时强制重新收集
+       */
+      force?: boolean
+    }
+  }
+
+  export interface ExportShipmentDto {
+    /**
+     * @description 仅预览（打包脚本无此参数，用于只返回增量预估）
+     */
+    dryRun?: boolean
+    /**
+     * @description 打包成功后是否推进发货基线；false 时以任务前的内存快照做差量裁剪，只打包不推进（不备份/恢复状态文件，避免覆盖并发删除）
+     */
+    markShipped?: boolean
+  }
+
+  export interface ImportDependencyDto {
+    /**
+     * @example offline-packages-20261116-104200.zip
+     * @description 服务端 importDir 内已有的 zip 文件名或相对路径；与 multipart file 二选一
+     */
+    packagePath?: string
+    /**
+     * @description dry-run：不写文件、不发起 verdaccio 请求
+     */
+    dryRun?: boolean
+    /**
+     * @description verdaccio 地址，默认取 NPM_MIRROR_URL
+     */
+    registry?: string
+    /**
+     * @description verdaccio 用户名
+     */
+    username?: string
+    /**
+     * @description verdaccio 密码
+     */
+    password?: string
+    /**
+     * @description verdaccio JWT token，优先于用户名密码
+     */
+    token?: string
+    /**
+     * @description 跳过 TLS 证书校验
+     */
+    insecure?: boolean
+  }
+
+  export interface DeletePackagesDto {
+    /**
+     * @example cdn
+     * @description 目标平台
+     */
+    mirror: EnumLists.Mirror
+    /**
+     * @example npm/dayjs@1.11.23
+     * @description 相对该平台数据目录的路径（文件或整个 name@version 目录），1–50 项
+     */
+    paths: Array<string>
+    /**
+     * @description 只返回将删除的清单，不落盘
+     */
+    dryRun?: boolean
+  }
+
+  export interface VerifyDependencyDto {
+    /**
+     * @description 只校验单一平台；缺省校验全部
+     */
+    mirror?: EnumLists.Mirror
+    /**
+     * @description 是否解析发货状态文件并做一致性比对
+     */
+    checkState?: boolean
+  }
+
+  export interface MirrorCapabilityDto {
+    /**
+     * @example apt
+     * @description 平台名
+     */
+    name: EnumLists.Name
+    /**
+     * @example Linux 软件（apt / deb）
+     * @description 展示名
+     */
+    label: string
+    /**
+     * @example deb
+     * @description 该平台的包类型
+     */
+    packageTypes: Array<string>
+    /**
+     * @example apt-deps-collector
+     * @description 对应的 Go 工具
+     */
+    tool: string
+    /**
+     * @description 二进制是否可用
+     */
+    binaryAvailable: boolean
+    /**
+     * @example docker/apt-repo/repo
+     * @description 镜像数据目录（相对 baseDir）
+     */
+    dataDir: string
+    /**
+     * @example packages
+     * @description 输入模式：packages / project / manifest
+     */
+    inputMode: string
+    /**
+     * @description 该平台接受的选项名
+     */
+    supports: Array<string>
+    /**
+     * @description 依赖条目语法说明
+     */
+    packageSyntax: string
+    /**
+     * @description CLI 默认值
+     */
+    defaults: object
+  }
+
+  export interface ToolBinaryDto {
+    /**
+     * @example offline-pack
+     * @description 工具名
+     */
+    tool: string
+    /**
+     * @description 是否找到可执行的二进制
+     */
+    available: boolean
+    /**
+     * @description 解析出的二进制路径
+     */
+    path: string
+    /**
+     * @description 不可用原因
+     */
+    reason?: string
+  }
+
+  export interface PackageItemDto {
+    /**
+     * @example cdn
+     * @description 平台
+     */
+    mirror: EnumLists.Mirror
+    /**
+     * @description 包名
+     */
+    name: string
+    /**
+     * @description 精确版本（npm 条目取最高版本作为展示版本）
+     */
+    version?: string
+    /**
+     * @description 全部可用版本（npm 条目）
+     */
+    versions?: Array<string>
+    /**
+     * @description 文件数（cdn 条目）
+     */
+    files?: number
+    /**
+     * @description 体积（字节）
+     */
+    size?: number
+    /**
+     * @description 来源套件（apt 条目）
+     */
+    suite?: string
+    /**
+     * @description 详情相对地址
+     */
+    detailUrl?: string
+  }
+
+  export interface PackageGroupDto {
+    /**
+     * @description 该平台查询是否成功
+     */
+    ok: boolean
+    /**
+     * @description 该平台条目数（过滤前）
+     */
+    count: number
+    /**
+     * @description 查询失败原因
+     */
+    error?: string
+  }
+
+  export interface MirrorShipmentStatusDto {
+    /**
+     * @description 平台
+     */
+    mirror: EnumLists.Mirror
+    /**
+     * @description 已发货条目数
+     */
+    shipped: number
+    /**
+     * @description 本次待导出的新增条目数
+     */
+    newItems: number
+    /**
+     * @description 当前磁盘上的总条目数
+     */
+    total: number
+  }
+
+  export interface ShipmentPackageDto {
+    /**
+     * @example offline-packages-20261116-104200.zip
+     * @description zip 文件名
+     */
+    name: string
+    /**
+     * @description 字节数
+     */
+    size: number
+    /**
+     * @description 创建时间（ISO 8601）
+     */
+    createdAt: string
+    /**
+     * @description 下载相对地址
+     */
+    downloadUrl: string
+  }
+
+  export interface TaskCountsDto {
+    /**
+     * @description 预计/已知总条目数；不可知时为 0
+     */
+    total: number
+    /**
+     * @description 已完成条目数
+     */
+    completed: number
+    /**
+     * @description 失败条目数
+     */
+    failed: number
+  }
+
+  export interface TaskErrorDto {
+    /**
+     * @description 细分错误码
+     */
+    errorCode: string
+    /**
+     * @description 可读错误信息
+     */
+    message: string
+    /**
+     * @description 脚本输出摘要
+     */
+    detail: string
+    /**
+     * @description 子进程退出码
+     */
+    exitCode?: number
+    /**
+     * @description 失败行
+     */
+    failedLines: Array<string>
+  }
+
+  export interface TaskCommandDto {
+    /**
+     * @description 工具名
+     */
+    tool: string
+    /**
+     * @description 命令参数（凭据已脱敏）
+     */
+    args: Array<string>
+    /**
+     * @description 工作目录
+     */
+    cwd: string
+  }
+
+  export interface VerifyMirrorDto {
+    /**
+     * @description 平台
+     */
+    mirror: EnumLists.Mirror
+    /**
+     * @description 数据目录绝对路径
+     */
+    dataDir: string
+    /**
+     * @description 目录是否可访问
+     */
+    exists: boolean
+    /**
+     * @description 按 offline-pack 谓词扫到的文件数
+     */
+    files: number
+    /**
+     * @description 文件总字节数
+     */
+    bytes: number
+    /**
+     * @description 状态文件中有、磁盘上已不存在的条目
+     */
+    staleShipped: Array<string>
+    /**
+     * @description 磁盘上有但尚未标记发货的条目数
+     */
+    pending: number
+  }
+
+  export interface VerifyStateDto {
+    /**
+     * @description 状态文件路径（相对 baseDir）
+     */
+    path: string
+    /**
+     * @description 是否可解析
+     */
+    ok: boolean
+    /**
+     * @description 状态文件条目总数
+     */
+    entries: number
+  }
+
+  export interface MirrorsResponseDto {
+    /**
+     * @description 四个平台的能力
+     */
+    mirrors: Array<__common__.MirrorCapabilityDto>
+    /**
+     * @description 任务类型枚举
+     */
+    taskTypes: EnumLists.TaskTypes
+    /**
+     * @description 任务状态枚举
+     */
+    taskStatuses: EnumLists.TaskStatuses
+    /**
+     * @description 任务阶段枚举
+     */
+    taskStages: EnumLists.TaskStages
+    /**
+     * @description 五个工具的二进制探测结果
+     */
+    binaries: Array<__common__.ToolBinaryDto>
+    /**
+     * @description 是否所有工具都可用
+     */
+    allBinariesAvailable: boolean
+    /**
+     * @description 发货状态文件（相对 baseDir）
+     */
+    shippedStateFile: string
+    /**
+     * @description 增量包导出目录（相对 baseDir）
+     */
+    exportDir: string
+  }
+
+  export interface PackageListDto {
+    /**
+     * @description 当前页条目
+     */
+    items: Array<__common__.PackageItemDto>
+    /**
+     * @description 过滤后总数
+     */
+    total: number
+    /**
+     * @description 当前页码
+     */
+    page: number
+    /**
+     * @description 每页数量
+     */
+    pageSize: number
+    /**
+     * @description 各平台查询状态
+     */
+    groups: object
+  }
+
+  export interface ShipmentStatusDto {
+    /**
+     * @description 发货状态文件（相对 baseDir）
+     */
+    stateFile: string
+    /**
+     * @description 各平台增量状态
+     */
+    mirrors: Array<__common__.MirrorShipmentStatusDto>
+    /**
+     * @description 待导出新增条目总数
+     */
+    totalNew: number
+    /**
+     * @description 是否存在可导出的新增内容
+     */
+    canExport: boolean
+  }
+
+  export interface ShipmentPackageListDto {
+    /**
+     * @description 导出包列表（按时间倒序）
+     */
+    items: Array<__common__.ShipmentPackageDto>
+    /**
+     * @description 总数
+     */
+    total: number
+    /**
+     * @description 当前页码
+     */
+    page: number
+    /**
+     * @description 每页数量
+     */
+    pageSize: number
+  }
+
+  export interface TaskDto {
+    /**
+     * @description 任务 ID（UUID）
+     */
+    id: string
+    /**
+     * @description 任务类型
+     */
+    type: EnumLists.Type11
+    /**
+     * @description 互斥范围：平台名或 shipment
+     */
+    scope: string
+    /**
+     * @description 目标平台
+     */
+    mirror?: EnumLists.Mirror
+    /**
+     * @description 任务状态
+     */
+    status: EnumLists.Status1
+    /**
+     * @description 进度 0–100
+     */
+    progress: number
+    /**
+     * @description 当前阶段
+     */
+    stage: EnumLists.Stage
+    counts: __common__.TaskCountsDto
+    /**
+     * @description 创建时间（ISO 8601）
+     */
+    createdAt: string
+    /**
+     * @description 开始时间
+     */
+    startedAt?: string
+    /**
+     * @description 结束时间
+     */
+    finishedAt?: string
+    /**
+     * @description 耗时毫秒
+     */
+    durationMs?: number
+    /**
+     * @description 执行的命令（已脱敏）
+     */
+    command: {
+      /**
+       * @description 工具名
+       */
+      tool: string
+      /**
+       * @description 命令参数（凭据已脱敏）
+       */
+      args: Array<string>
+      /**
+       * @description 工作目录
+       */
+      cwd: string
+    }
+    /**
+     * @description 任务结构化结果
+     */
+    result?: object
+    /**
+     * @description 任务结构化错误
+     */
+    error?: {
+      /**
+       * @description 细分错误码
+       */
+      errorCode: string
+      /**
+       * @description 可读错误信息
+       */
+      message: string
+      /**
+       * @description 脚本输出摘要
+       */
+      detail: string
+      /**
+       * @description 子进程退出码
+       */
+      exitCode?: number
+      /**
+       * @description 失败行
+       */
+      failedLines: Array<string>
+    }
+  }
+
+  export interface ShipmentTriggerDto {
+    /**
+     * @description 是否创建了导出任务
+     */
+    started: boolean
+    /**
+     * @description 未启动原因（如 no-changes）
+     */
+    reason?: string
+    /**
+     * @description 创建的任务
+     */
+    task?: {
+      /**
+       * @description 任务 ID（UUID）
+       */
+      id: string
+      /**
+       * @description 任务类型
+       */
+      type: Type11
+      /**
+       * @description 互斥范围：平台名或 shipment
+       */
+      scope: string
+      /**
+       * @description 目标平台
+       */
+      mirror?: Mirror
+      /**
+       * @description 任务状态
+       */
+      status: Status1
+      /**
+       * @description 进度 0–100
+       */
+      progress: number
+      /**
+       * @description 当前阶段
+       */
+      stage: Stage
+      counts: __common__.TaskCountsDto
+      /**
+       * @description 创建时间（ISO 8601）
+       */
+      createdAt: string
+      /**
+       * @description 开始时间
+       */
+      startedAt?: string
+      /**
+       * @description 结束时间
+       */
+      finishedAt?: string
+      /**
+       * @description 耗时毫秒
+       */
+      durationMs?: number
+      /**
+       * @description 执行的命令（已脱敏）
+       */
+      command: {
+        /**
+         * @description 工具名
+         */
+        tool: string
+        /**
+         * @description 命令参数（凭据已脱敏）
+         */
+        args: Array<string>
+        /**
+         * @description 工作目录
+         */
+        cwd: string
+      }
+      /**
+       * @description 任务结构化结果
+       */
+      result?: object
+      /**
+       * @description 任务结构化错误
+       */
+      error?: {
+        /**
+         * @description 细分错误码
+         */
+        errorCode: string
+        /**
+         * @description 可读错误信息
+         */
+        message: string
+        /**
+         * @description 脚本输出摘要
+         */
+        detail: string
+        /**
+         * @description 子进程退出码
+         */
+        exitCode?: number
+        /**
+         * @description 失败行
+         */
+        failedLines: Array<string>
+      }
+    }
+  }
+
+  export interface TaskListDto {
+    /**
+     * @description 任务列表（创建时间倒序）
+     */
+    items: Array<__common__.TaskDto>
+    /**
+     * @description 过滤后总数
+     */
+    total: number
+  }
+
+  export interface TaskLogsDto {
+    /**
+     * @description 日志总行数
+     */
+    total: number
+    /**
+     * @description 本次起始行号
+     */
+    offset: number
+    /**
+     * @description 本次读取行数
+     */
+    limit: number
+    /**
+     * @description 日志行（凭据已脱敏）
+     */
+    lines: Array<string>
+    /**
+     * @description 是否因日志上限丢弃过早期行
+     */
+    truncated: boolean
+  }
+
+  export interface VerifyReportDto {
+    /**
+     * @description 是否没有阻断性问题
+     */
+    ok: boolean
+    /**
+     * @description 工具二进制可用性
+     */
+    binaries: object
+    /**
+     * @description 各平台磁盘/状态一致性
+     */
+    mirrors: Array<__common__.VerifyMirrorDto>
+    /**
+     * @description 发货状态文件
+     */
+    stateFile: {
+      /**
+       * @description 状态文件路径（相对 baseDir）
+       */
+      path: string
+      /**
+       * @description 是否可解析
+       */
+      ok: boolean
+      /**
+       * @description 状态文件条目总数
+       */
+      entries: number
+    }
+    /**
+     * @description 可操作的问题说明
+     */
+    problems: Array<string>
+  }
+
+  export interface DeleteResultDto {
+    /**
+     * @description 平台
+     */
+    mirror: string
+    /**
+     * @description 已删除（或 dry-run 将删除）的路径
+     */
+    deleted: Array<string>
+    /**
+     * @description 不存在而跳过的路径
+     */
+    skipped: Array<string>
+    /**
+     * @description 从发货状态文件移除的条目数
+     */
+    removedShipped: number
+    /**
+     * @description 是否更新了 cdn manifest.json
+     */
+    manifestUpdated: boolean
+    /**
+     * @description 是否只预览未落盘
+     */
+    dryRun: boolean
+  }
+
+  export interface BaselineResultDto {
+    /**
+     * @description 本次标记为已发货的条目数
+     */
+    marked: number
+    /**
+     * @description 参与的平台数
+     */
+    mirrors: number
+  }
+
+  export interface CancelResultDto {
+    /**
+     * @description 任务 ID
+     */
+    id: string
+    /**
+     * @description 取消后的状态
+     */
+    status: string
+    /**
+     * @description 发送的信号
+     */
+    signal: string
+  }
+
+  export interface BaselineDto {
+    /**
+     * @description 不支持按平台建立基线（offline-pack --mark-shipped 只能全量），传值会返回 400
+     */
+    mirror?: EnumLists.Mirror
+  }
+
   export interface RagflowKbEntryDto {
     /**
      * @example fabc6d0a871f11f1a0af5edfe649c567
@@ -2796,6 +3837,503 @@ You are an opencode agent...
      * @description 是否覆盖已存在的同名 skill 目录。默认 true（幂等更新）；false 且同名目录已存在时返回 409。
      */
     overwrite?: boolean
+  }
+
+  export interface TaskQueryLogItemDto {
+    /**
+     * @description 日志 ID
+     */
+    id: string
+    /**
+     * @description 被查询的任务 ID
+     */
+    taskId: string
+    /**
+     * @description 操作人员用户 ID
+     */
+    userId: string
+    /**
+     * @description 操作人员用户名（上下文缺失时为空）
+     */
+    userName?: string | null
+    /**
+     * @description 操作来源 IP
+     */
+    clientIp: string
+    /**
+     * @description 加密工作目录凭证（ws_ 前缀密文）
+     */
+    workspacePath: string
+    /**
+     * @description 真实工作目录绝对路径（敏感，仅超管可见）
+     */
+    realPath: string
+    /**
+     * @description 返回形态：json（信封）/ stream（文件流）
+     */
+    resultKind: EnumLists.ResultKind
+    /**
+     * @description 返回状态：信封 status；文件流恒为 success
+     */
+    resultStatus: string
+    /**
+     * @description 文件流结果的文件名（JSON 结果为空）；列表不返回文件内容
+     */
+    resultFileName?: string | null
+    /**
+     * @description 返回数据摘要长度（列表不返回全文，全文见详情接口）
+     */
+    resultDataLength: number
+    /**
+     * @description 查询时间
+     */
+    timeCreated: string
+  }
+
+  export interface PaginatedTaskQueryLogDto {
+    /**
+     * @description 数据列表
+     */
+    items: Array<__common__.TaskQueryLogItemDto>
+    /**
+     * @example 100
+     * @description 总记录数
+     */
+    total: number
+    /**
+     * @example 1
+     * @description 当前页码
+     */
+    page: number
+    /**
+     * @example 20
+     * @description 每页数量
+     */
+    pageSize: number
+  }
+
+  export interface TaskQueryLogDetailDto {
+    /**
+     * @description 日志 ID
+     */
+    id: string
+    /**
+     * @description 被查询的任务 ID
+     */
+    taskId: string
+    /**
+     * @description 操作人员用户 ID
+     */
+    userId: string
+    /**
+     * @description 操作人员用户名（上下文缺失时为空）
+     */
+    userName?: string | null
+    /**
+     * @description 操作来源 IP
+     */
+    clientIp: string
+    /**
+     * @description 加密工作目录凭证（ws_ 前缀密文）
+     */
+    workspacePath: string
+    /**
+     * @description 真实工作目录绝对路径（敏感，仅超管可见）
+     */
+    realPath: string
+    /**
+     * @description 返回形态：json（信封）/ stream（文件流）
+     */
+    resultKind: EnumLists.ResultKind
+    /**
+     * @description 返回状态：信封 status；文件流恒为 success
+     */
+    resultStatus: string
+    /**
+     * @description 文件流结果的文件名（JSON 结果为空）；列表不返回文件内容
+     */
+    resultFileName?: string | null
+    /**
+     * @description 返回数据摘要长度（列表不返回全文，全文见详情接口）
+     */
+    resultDataLength: number
+    /**
+     * @description 查询时间
+     */
+    timeCreated: string
+    /**
+     * @description 对调用方返回的完整响应体序列化（code/status/message/data/callback/task_id 全字段，不只是 agent 结果 data；截断 65535）；文件流为空、不保存文件内容
+     */
+    resultData?: string | null
+    /**
+     * @description resultData 是否达到写入上限（65535）而被截断，截断后不是合法 JSON
+     */
+    resultDataTruncated: boolean
+  }
+
+  export interface PaginatedSessionHistoryDto {
+    /**
+     * @description 会话列表（v1/v2 结构按实际库代际返回，元素字段见对应 DTO）
+     */
+    items: Array<any>
+    /**
+     * @description 总记录数
+     */
+    total: number
+    /**
+     * @description 当前页码
+     */
+    page: number
+    /**
+     * @description 每页数量
+     */
+    pageSize: number
+  }
+
+  export interface SessionV1ListItemDto {
+    /**
+     * @description 会话 ID（v1 session 表主键列）
+     */
+    id: string
+    /**
+     * @description 会话标题（若 v1 版本含该列）
+     */
+    title?: string | null
+    /**
+     * @description 会话工作目录（v1 session.directory 列，已有代码证据）
+     */
+    directory: string
+    /**
+     * @description 创建时间（Unix 毫秒，若该列存在）
+     */
+    timeCreated?: number | null
+    /**
+     * @description 更新时间（Unix 毫秒，若该列存在）
+     */
+    timeUpdated?: number | null
+    /**
+     * @description 数据代际（v1 表结构）
+     */
+    schemaVersion: EnumLists.SchemaVersion
+  }
+
+  export interface SessionV1DetailDto {
+    /**
+     * @description 会话 ID（v1 session 表主键列）
+     */
+    id: string
+    /**
+     * @description 会话标题（若 v1 版本含该列）
+     */
+    title?: string | null
+    /**
+     * @description 会话工作目录（v1 session.directory 列，已有代码证据）
+     */
+    directory: string
+    /**
+     * @description 创建时间（Unix 毫秒，若该列存在）
+     */
+    timeCreated?: number | null
+    /**
+     * @description 更新时间（Unix 毫秒，若该列存在）
+     */
+    timeUpdated?: number | null
+    /**
+     * @description 数据代际（v1 表结构）
+     */
+    schemaVersion: EnumLists.SchemaVersion
+    /**
+     * @description 会话原始行全字段（键名为 v1 二进制实测列名，随版本变化）
+     */
+    metadata: object
+    /**
+     * @description 消息是否因达到单次上限（500 条）被截断
+     */
+    messagesTruncated: boolean
+    /**
+     * @description 部件是否因达到单次上限（500 条）被截断
+     */
+    partsTruncated: boolean
+    /**
+     * @description 消息列表（v1 message 表原始行，键名随版本变化）
+     */
+    messages: Array<string>
+    /**
+     * @description 部件列表（v1 part 表原始行，键名随版本变化）
+     */
+    parts: Array<string>
+  }
+
+  export interface SessionV2ListItemDto {
+    /**
+     * @description 会话 ID（v2 表列 id）
+     */
+    id: string | null
+    /**
+     * @description 会话工作目录（v2 表列 directory）
+     */
+    directory: string | null
+    /**
+     * @description 会话标题（v2 表列 title）
+     */
+    title: string | null
+    /**
+     * @description 创建时间（Unix 毫秒）（v2 表列 time_created）
+     */
+    timeCreated: number | null
+    /**
+     * @description 更新时间（Unix 毫秒）（v2 表列 time_updated）
+     */
+    timeUpdated: number | null
+    /**
+     * @description 数据代际（v2 表结构）
+     */
+    schemaVersion: EnumLists.SchemaVersion1
+  }
+
+  export interface SessionV2MessageDto {
+    /**
+     * @description 消息 ID（v2 表列 id）
+     */
+    id: string | null
+    /**
+     * @description 所属会话 ID（v2 表列 session_id）
+     */
+    sessionId: string | null
+    /**
+     * @description 消息类型（v2 表列 type）
+     */
+    type: string | null
+    /**
+     * @description 消息序号（v2 表列 seq）
+     */
+    seq: number | null
+    /**
+     * @description 创建时间（Unix 毫秒）（v2 表列 time_created）
+     */
+    timeCreated: number | null
+    /**
+     * @description 更新时间（Unix 毫秒）（v2 表列 time_updated）
+     */
+    timeUpdated: number | null
+    /**
+     * @description 消息内容（JSON 文本）（v2 表列 data）
+     */
+    data: string | null
+  }
+
+  export interface SessionV2PartDto {
+    /**
+     * @description 所属消息 ID（v2 表列 message_id）
+     */
+    messageId: string | null
+    /**
+     * @description 所属会话 ID（v2 表列 session_id）
+     */
+    sessionId: string | null
+    /**
+     * @description 部件序号（v2 表列 ordinal）
+     */
+    ordinal: number | null
+    /**
+     * @description 部件类型（v2 表列 type）
+     */
+    type: string | null
+    /**
+     * @description 工具调用 ID（v2 表列 call_id）
+     */
+    callId: string | null
+    /**
+     * @description 创建时间（Unix 毫秒）（v2 表列 time_created）
+     */
+    timeCreated: number | null
+    /**
+     * @description 更新时间（Unix 毫秒）（v2 表列 time_updated）
+     */
+    timeUpdated: number | null
+    /**
+     * @description 部件内容（JSON 文本）（v2 表列 data）
+     */
+    data: string | null
+  }
+
+  export interface SessionV2DetailDto {
+    /**
+     * @description 会话 ID（v2 表列 id）
+     */
+    id: string | null
+    /**
+     * @description 会话工作目录（v2 表列 directory）
+     */
+    directory: string | null
+    /**
+     * @description 会话标题（v2 表列 title）
+     */
+    title: string | null
+    /**
+     * @description 创建时间（Unix 毫秒）（v2 表列 time_created）
+     */
+    timeCreated: number | null
+    /**
+     * @description 更新时间（Unix 毫秒）（v2 表列 time_updated）
+     */
+    timeUpdated: number | null
+    /**
+     * @description 数据代际（v2 表结构）
+     */
+    schemaVersion: EnumLists.SchemaVersion2
+    /**
+     * @description 所属项目 ID（v2 表列 project_id）
+     */
+    projectId: string | null
+    /**
+     * @description 所属工作区 ID（v2 表列 workspace_id）
+     */
+    workspaceId: string | null
+    /**
+     * @description 父会话 ID（v2 表列 parent_id）
+     */
+    parentId: string | null
+    /**
+     * @description 派生来源会话 ID（v2 表列 fork_session_id）
+     */
+    forkSessionId: string | null
+    /**
+     * @description 派生边界（v2 表列 fork_boundary）
+     */
+    forkBoundary: number | null
+    /**
+     * @description 会话短标识（v2 表列 slug）
+     */
+    slug: string | null
+    /**
+     * @description 会话路径（v2 表列 path）
+     */
+    path: string | null
+    /**
+     * @description opencode 版本（v2 表列 version）
+     */
+    version: string | null
+    /**
+     * @description 分享链接（v2 表列 share_url）
+     */
+    shareUrl: string | null
+    /**
+     * @description 摘要新增行数（v2 表列 summary_additions）
+     */
+    summaryAdditions: number | null
+    /**
+     * @description 摘要删除行数（v2 表列 summary_deletions）
+     */
+    summaryDeletions: number | null
+    /**
+     * @description 摘要文件列表（JSON 文本）（v2 表列 summary_files）
+     */
+    summaryFiles: string | null
+    /**
+     * @description 摘要差异（JSON 文本）（v2 表列 summary_diffs）
+     */
+    summaryDiffs: string | null
+    /**
+     * @description 会话元数据（JSON 文本）（v2 表列 metadata）
+     */
+    metadata: string | null
+    /**
+     * @description 累计花费（v2 表列 cost）
+     */
+    cost: number | null
+    /**
+     * @description 输入 token 数（v2 表列 tokens_input）
+     */
+    tokensInput: number | null
+    /**
+     * @description 输出 token 数（v2 表列 tokens_output）
+     */
+    tokensOutput: number | null
+    /**
+     * @description 推理 token 数（v2 表列 tokens_reasoning）
+     */
+    tokensReasoning: number | null
+    /**
+     * @description 缓存读取 token 数（v2 表列 tokens_cache_read）
+     */
+    tokensCacheRead: number | null
+    /**
+     * @description 缓存写入 token 数（v2 表列 tokens_cache_write）
+     */
+    tokensCacheWrite: number | null
+    /**
+     * @description 回滚状态（JSON 文本）（v2 表列 revert）
+     */
+    revert: string | null
+    /**
+     * @description 权限配置（JSON 文本）（v2 表列 permission）
+     */
+    permission: string | null
+    /**
+     * @description 使用的 agent（v2 表列 agent）
+     */
+    agent: string | null
+    /**
+     * @description 使用的模型（v2 表列 model）
+     */
+    model: string | null
+    /**
+     * @description 繁忙开始时间（Unix 毫秒）（v2 表列 time_busy）
+     */
+    timeBusy: number | null
+    /**
+     * @description 空闲开始时间（Unix 毫秒）（v2 表列 time_idle）
+     */
+    timeIdle: number | null
+    /**
+     * @description 最近查看时间（Unix 毫秒）（v2 表列 time_viewed）
+     */
+    timeViewed: number | null
+    /**
+     * @description 置顶时间（Unix 毫秒）（v2 表列 time_pinned）
+     */
+    timePinned: number | null
+    /**
+     * @description 空闲结果（v2 表列 idle_outcome）
+     */
+    idleOutcome: string | null
+    /**
+     * @description 压缩时间（Unix 毫秒）（v2 表列 time_compacting）
+     */
+    timeCompacting: number | null
+    /**
+     * @description 归档时间（Unix 毫秒）（v2 表列 time_archived）
+     */
+    timeArchived: number | null
+    /**
+     * @description 挂起时间（Unix 毫秒）（v2 表列 time_suspended）
+     */
+    timeSuspended: number | null
+    /**
+     * @description 恢复尝试次数（v2 表列 resume_attempts）
+     */
+    resumeAttempts: number | null
+    /**
+     * @description 排序位置（v2 表列 position）
+     */
+    position: number | null
+    /**
+     * @description 消息是否因达到单次上限（500 条）被截断
+     */
+    messagesTruncated: boolean
+    /**
+     * @description 部件是否因达到单次上限（500 条）被截断
+     */
+    partsTruncated: boolean
+    /**
+     * @description 会话消息列表（session_message，按 seq 升序）
+     */
+    messages: Array<__common__.SessionV2MessageDto>
+    /**
+     * @description 消息部件列表（session_part，按 ordinal 升序）
+     */
+    parts: Array<__common__.SessionV2PartDto>
   }
 
   export interface ReadTemplateFileResponseDto {
@@ -3054,12 +4592,17 @@ You are an opencode agent...
     newName: string
   }
 
-  export interface UpstreamProviderOptionsDto {
+  export interface UpstreamProviderSettingsDto {
     /**
      * @example http://192.168.1.24:8020/maximum/v1
      * @description 模型服务 baseURL
      */
     baseURL: string
+    /**
+     * @example zhiyuan
+     * @description provider 归属键（决定 openai-compatible 路由归属）
+     */
+    provider: string
   }
 
   export interface UpstreamProviderDto {
@@ -3070,18 +4613,23 @@ You are an opencode agent...
     name: string
     /**
      * @example @ai-sdk/openai-compatible
-     * @description opencode 侧使用的 npm 适配器
+     * @description opencode v2 侧使用的 provider 包入口
      */
-    npm: string
+    package: string
     /**
-     * @description provider 选项
+     * @description provider 设置
      */
-    options: {
+    settings: {
       /**
        * @example http://192.168.1.24:8020/maximum/v1
        * @description 模型服务 baseURL
        */
       baseURL: string
+      /**
+       * @example zhiyuan
+       * @description provider 归属键（决定 openai-compatible 路由归属）
+       */
+      provider: string
     }
     /**
      * @description 模型集合（键为上游 id）
@@ -3095,7 +4643,7 @@ You are an opencode agent...
      */
     providerKey: string
     /**
-     * @description 转换后的 provider 配置
+     * @description 转换后的 provider 配置（v2 canonical）
      */
     provider: {
       /**
@@ -3105,18 +4653,23 @@ You are an opencode agent...
       name: string
       /**
        * @example @ai-sdk/openai-compatible
-       * @description opencode 侧使用的 npm 适配器
+       * @description opencode v2 侧使用的 provider 包入口
        */
-      npm: string
+      package: string
       /**
-       * @description provider 选项
+       * @description provider 设置
        */
-      options: {
+      settings: {
         /**
          * @example http://192.168.1.24:8020/maximum/v1
          * @description 模型服务 baseURL
          */
         baseURL: string
+        /**
+         * @example zhiyuan
+         * @description provider 归属键（决定 openai-compatible 路由归属）
+         */
+        provider: string
       }
       /**
        * @description 模型集合（键为上游 id）
@@ -3204,6 +4757,29 @@ You are an opencode agent...
     items: Array<Array<any>>
   }
 
+  export interface TemplateClearedItem {
+    /**
+     * @description 被清理的模板 ID
+     */
+    id: string
+    /**
+     * @example zhiyuan/old-model
+     * @description 清理前模板绑定的模型
+     */
+    model: string
+  }
+
+  export interface TemplateClearFailedItem {
+    /**
+     * @description 清理失败或被并发修改而跳过的模板 ID
+     */
+    id: string
+    /**
+     * @description 失败或跳过原因
+     */
+    reason: string
+  }
+
   export interface ModelPushSyncResultDto {
     /**
      * @description 模板 opencode.jsonc 是否有变化（false 表示与清单一致、未写入）
@@ -3239,7 +4815,7 @@ You are an opencode agent...
       users: Array<Array<any>>
     }
     /**
-     * @description 逐容器热重载明细（只对 opencode.jsonc 有变化的用户容器执行）
+     * @description 逐容器生效明细（只对配置有变化的用户容器执行；默认原生监听生效，超时升级无重启 reload 兜底）
      */
     hotReload: {
       /**
@@ -3266,6 +4842,14 @@ You are an opencode agent...
        */
       items: Array<Array<any>>
     }
+    /**
+     * @description 模型下线后被清理的提示词模板明细（模板 id 与清理前的模型）
+     */
+    templatesCleared: Array<__common__.TemplateClearedItem>
+    /**
+     * @description 模板清理失败明细（不阻断同步主流程）
+     */
+    templatesClearFailed: Array<__common__.TemplateClearFailedItem>
   }
 
   export interface ModelPushSyncDto {
@@ -3281,7 +4865,7 @@ You are an opencode agent...
     userIds?: Array<Array<any>>
     /**
      * @example http://192.168.1.24:8020/maximum/v1
-     * @description opencode 容器访问模型网关的 baseURL；非空则写入 opencode.jsonc 的 provider.zhiyuan.options.baseURL
+     * @description opencode 容器访问模型网关的 baseURL；非空则写入 opencode.jsonc 的 providers.zhiyuan.settings.baseURL
      */
     providerBaseUrl?: string
   }
@@ -3340,8 +4924,13 @@ You are an opencode agent...
      */
     prompt: string
     /**
+     * @example file
+     * @description 结果约束模式：json（默认）要求将结果写入 {task_id}.json（结果载体，也是插件定位锚点）；file 不要求结果 JSON 文件（结果由任务自行产出，文件名按用户指令），必须通过回调上报 resultFilePath 与 resultFileType。两种模式的任务完成判定都只认 agent 回调，结果文件写入本身不触发完成；未按时回调按失败收尾
+     */
+    resultMode?: EnumLists.ResultMode
+    /**
      * @example 20
-     * @description 会话保留时长（分钟），自会话结束起算；默认 20，最大 120，0 表示会话结束后立即销毁，-1 表示永久保留（不销毁会话历史与工作目录）
+     * @description 会话保留时长（分钟），自会话结束起算；默认 20，范围 1～43200（30 天）；-1 表示永久保留（不设置销毁截止时间）；0 不再允许
      */
     retentionMinutes?: number
     /**
@@ -3350,12 +4939,12 @@ You are an opencode agent...
     workspacePath?: string
     /**
      * @example zhiyuan/deepseek-v4-flash
-     * @description 指定模型，格式 providerID/modelID（如 zhiyuan/deepseek-v4-flash）；缺省用容器默认模型
+     * @description 指定模型，格式 providerID/modelID（如 zhiyuan/deepseek-v4-flash）；缺省读取默认用户 opencode.jsonc 的第一个 provider 的第一个 model（避免容器内置免费低质量模型）；配置读取失败才回退容器内部选择
      */
     model?: string
     /**
      * @example high
-     * @description 思考深度档位（模型 variants 中定义的名称，如 none/low/medium/high/xhigh/max/thinking）；缺省用模型默认
+     * @description 思考深度档位（模型 variants 中定义的名称，如 none/low/medium/high/xhigh/max/thinking）；缺省取最终模型在 opencode.jsonc 中的 defaultVariant
      */
     reasoningEffort?: string
     /**
@@ -3396,6 +4985,57 @@ You are an opencode agent...
     data: __common__.CreateTaskData
   }
 
+  export interface TaskCallbackDto {
+    /**
+     * @example success
+     * @description 处理结果
+     */
+    result: EnumLists.Result
+    /**
+     * @example json
+     * @description 结果文件类型（供查询接口分流：json 走现有解析，其余以文件流返回）
+     */
+    resultFileType?: string
+    /**
+     * @example 已完成发票识别
+     * @description 简短处理信息（失败时作为失败原因）
+     */
+    message?: string
+    /**
+     * @example 2026-11-09T10:00:00.000Z
+     * @description 任务完成时间（ISO 8601）
+     */
+    finishedAt: string
+    /**
+     * @example result.pdf
+     * @description 结果文件相对当前工作目录的地址（禁止绝对路径与越界）
+     */
+    resultFilePath?: string
+  }
+
+  export interface TaskCallbackInfoResponse {
+    /**
+     * @example 已完成发票识别
+     * @description agent 上报的简短处理信息（失败回调时即失败原因）
+     */
+    message: string | null
+    /**
+     * @example 2026-11-10T08:00:00.000Z
+     * @description agent 上报的任务完成时间（ISO 8601）
+     */
+    finishedAt: string | null
+    /**
+     * @example json
+     * @description 结果文件类型（json/pdf/docx 等）
+     */
+    resultFileType: string | null
+    /**
+     * @example 947c17ce-7dea-4735-baaa-9860b6aecb47.json
+     * @description 结果文件相对工作目录的路径
+     */
+    resultFilePath: string | null
+  }
+
   export interface TaskResultResponse {
     /**
      * @example 200
@@ -3404,13 +5044,50 @@ You are an opencode agent...
     code: number
     /**
      * @example success
+     * @description agent 执行状态（最外层，与 code/message 同级）：running 执行中、success 已完成且结果可用、failed 失败或无结果可用
+     */
+    status: EnumLists.Status2
+    /**
+     * @example success
+     * @description 成功为 success；失败为具体失败原因
      */
     message: string
     /**
      * @example [object Object]
-     * @description 任务完成后直接返回结果文件 {task_id}.json 的 JSON 内容（不包裹外壳）；执行中返回 { status: "running" }；文件缺失/非法 JSON/超限时返回 { status, message } 默认信息
+     * @description agent 回调上报信息（与 status 同级）：message 简短处理信息（失败回调时即失败原因）、finishedAt 完成时间、resultFileType/resultFilePath 结果文件类型与相对路径；任务未回调过为 null。非 JSON 结果的文件流响应不适用（无 JSON 信封）
      */
-    data: object
+    callback: {
+      /**
+       * @example 已完成发票识别
+       * @description agent 上报的简短处理信息（失败回调时即失败原因）
+       */
+      message: string | null
+      /**
+       * @example 2026-11-10T08:00:00.000Z
+       * @description agent 上报的任务完成时间（ISO 8601）
+       */
+      finishedAt: string | null
+      /**
+       * @example json
+       * @description 结果文件类型（json/pdf/docx 等）
+       */
+      resultFileType: string | null
+      /**
+       * @example 947c17ce-7dea-4735-baaa-9860b6aecb47.json
+       * @description 结果文件相对工作目录的路径
+       */
+      resultFilePath: string | null
+    } | null
+    /**
+     * @example [object Object]
+     * @description agent 执行结果：success 时直接是结果文件 {task_id}.json 的 JSON 内容（不包裹外壳）；running/failed 时为 null
+     */
+    data: object | null
+    /**
+     * @example 9d8c29f4-56c3-43fa-946a-39c3e93ad3d0
+     * @description 本次查询的任务 ID（最外层，与 status 同级；非 JSON 结果的文件流响应以 X-Task-Id 响应头透出）
+     */
+    task_id: string
   }
 
   export interface CreateTemplateDto {
@@ -3428,6 +5105,16 @@ You are an opencode agent...
      * @description 模板描述
      */
     description?: string
+    /**
+     * @example zhiyuan/auto
+     * @description 模板绑定的模型，格式 providerID/modelID；不传或传空串表示未指定
+     */
+    model?: string | null
+    /**
+     * @example high
+     * @description 模板绑定的思考模式档位名；不传或传空串表示未指定
+     */
+    reasoningEffort?: string | null
   }
 
   export interface PromptTemplateData {
@@ -3451,6 +5138,16 @@ You are an opencode agent...
      * @description 模板描述
      */
     description?: string | null
+    /**
+     * @example zhiyuan/auto
+     * @description 模板绑定的模型（providerID/modelID）；空串表示未指定
+     */
+    model?: string
+    /**
+     * @example high
+     * @description 模板绑定的思考模式档位名；空串表示未指定
+     */
+    reasoningEffort?: string
     /**
      * @example 2026-10-26T08:00:00.000Z
      * @description 创建时间
@@ -3505,6 +5202,16 @@ You are an opencode agent...
      * @description 模板描述
      */
     description?: string
+    /**
+     * @example zhiyuan/auto
+     * @description 模板绑定的模型，格式 providerID/modelID；不传或传空串表示未指定
+     */
+    model?: string | null
+    /**
+     * @example high
+     * @description 模板绑定的思考模式档位名；不传或传空串表示未指定
+     */
+    reasoningEffort?: string | null
   }
 
   export interface DeleteTemplateData {
@@ -3528,12 +5235,63 @@ You are an opencode agent...
     data: __common__.DeleteTemplateData
   }
 
+  export interface ModelCatalogEntryDto {
+    /**
+     * @example deepseek-flash
+     * @description 模型 ID
+     */
+    id: string
+    /**
+     * @example deepseek-flash
+     * @description 模型展示名（配置缺失时回退 ID）
+     */
+    name: string
+    /**
+     * @example low,high
+     * @description 思考模式档位（v2 variants 数组 / v1 对象的键）
+     */
+    variants: Array<string>
+    /**
+     * @example high
+     * @description 默认思考档位；未配置为空串
+     */
+    defaultVariant: string
+  }
+
+  export interface ModelCatalogProviderDto {
+    /**
+     * @example zhiyuan
+     * @description provider 键名
+     */
+    providerID: string
+    /**
+     * @description 该 provider 下的可用模型
+     */
+    models: Array<__common__.ModelCatalogEntryDto>
+  }
+
+  export interface ModelCatalogResponse {
+    /**
+     * @example 200
+     * @description 200 成功；非 200 为业务错误码
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    /**
+     * @description 可用模型清单；配置缺失或非法时为空数组
+     */
+    data: Array<__common__.ModelCatalogProviderDto>
+  }
+
   export interface SaveTourStateDto {
     /**
      * @example active
      * @description 用户指引状态
      */
-    status: EnumLists.Status1
+    status: EnumLists.Status3
     /**
      * @example save-reply
      * @description 当前停留的步骤 id；非 active 状态传空串
@@ -3556,7 +5314,7 @@ You are an opencode agent...
      * @example pending
      * @description 用户指引状态；NULL/未上报时返回 pending
      */
-    status: EnumLists.Status2
+    status: EnumLists.Status4
     /**
      * @description 当前停留的步骤 id
      */
@@ -3621,6 +5379,7 @@ You are an opencode agent...
   export type RSecondaryPathControllerForwardWithDelete = Promise<[any, unknown]>
   export type RSecondaryPathControllerForwardRootOptions = Promise<[any, unknown]>
   export type RSecondaryPathControllerForwardWithOptions = Promise<[any, unknown]>
+  export type RAgentApiControllerTaskCallback = Promise<[any, unknown]>
 }
 
 export namespace App {
@@ -5596,7 +7355,7 @@ export namespace Feedback {
     /**
      * @description 反馈类型过滤：positive / negative
      */
-    type?: EnumLists.Type11
+    type?: EnumLists.Type12
   }
 
   export interface FeedbackControllerCreateRes {
@@ -5934,7 +7693,7 @@ export namespace DependencyRequests {
     /**
      * @description 依赖类型过滤：npm / pip / linux
      */
-    type?: EnumLists.Type12
+    type?: EnumLists.Type13
     /**
      * @description 来源类型过滤：human / agent
      */
@@ -6137,6 +7896,440 @@ export namespace DependencyResources {
   >
 }
 
+export namespace OfflineDependencies {
+  export interface OfflineDependencyControllerMirrorsRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.MirrorsResponseDto
+  }
+
+  export interface OfflineDependencyControllerMirrorsParams {}
+
+  export interface OfflineDependencyControllerPackagesRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.PackageListDto
+  }
+
+  export interface OfflineDependencyControllerPackagesParams {
+    /**
+     * @description 过滤单一平台；缺省返回四平台
+     */
+    mirror?: EnumLists.Mirror
+    /**
+     * @description 对包名/版本做不区分大小写的包含匹配
+     */
+    keyword?: string
+    /**
+     * @description 页码，从 1 开始
+     */
+    page?: number
+    /**
+     * @description 每页数量，最大 200
+     */
+    pageSize?: number
+  }
+
+  export interface OfflineDependencyControllerRemoveRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.DeleteResultDto
+  }
+
+  export interface OfflineDependencyControllerRemoveParams {}
+
+  export interface OfflineDependencyControllerRemoveBody extends __common__.DeletePackagesDto {}
+
+  export interface OfflineDependencyControllerVerifyRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.VerifyReportDto
+  }
+
+  export interface OfflineDependencyControllerVerifyParams {}
+
+  export interface OfflineDependencyControllerVerifyBody extends __common__.VerifyDependencyDto {}
+
+  export interface OfflineDependencyControllerShipmentStatusRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.ShipmentStatusDto
+  }
+
+  export interface OfflineDependencyControllerShipmentStatusParams {}
+
+  export interface OfflineDependencyControllerShipmentPackagesRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.ShipmentPackageListDto
+  }
+
+  export interface OfflineDependencyControllerShipmentPackagesParams {
+    /**
+     * @description 页码，从 1 开始
+     */
+    page?: number
+    /**
+     * @description 每页数量，最大 200
+     */
+    pageSize?: number
+  }
+
+  export interface OfflineDependencyControllerDownloadRes {
+    /**
+     * @example 400
+     */
+    code: number
+    /**
+     * @example 文件名非法
+     */
+    message: string
+    data: null | null
+  }
+
+  export interface OfflineDependencyControllerDownloadParams {
+    /**
+     * @description zip 文件名
+     */
+    name: string
+  }
+
+  export interface OfflineDependencyControllerBaselineRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.BaselineResultDto
+  }
+
+  export interface OfflineDependencyControllerBaselineParams {}
+
+  export interface OfflineDependencyControllerBaselineBody extends __common__.BaselineDto {}
+
+  export interface OfflineDependencyControllerExportShipmentRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.ShipmentTriggerDto
+  }
+
+  export interface OfflineDependencyControllerExportShipmentParams {}
+
+  export interface OfflineDependencyControllerExportShipmentBody extends __common__.ExportShipmentDto {}
+
+  export interface OfflineDependencyControllerCollectRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.TaskDto
+  }
+
+  export interface OfflineDependencyControllerCollectParams {}
+
+  export interface OfflineDependencyControllerCollectBody extends __common__.CollectDependencyDto {}
+
+  export interface OfflineDependencyControllerImportPackageRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.TaskDto
+  }
+
+  export interface OfflineDependencyControllerImportPackageParams {}
+
+  export interface OfflineDependencyControllerImportPackageBody {
+    /**
+     * @description 增量包 zip（与 packagePath 二选一）
+     */
+    file?: File
+    /**
+     * @description importDir 内已有 zip 的相对路径
+     */
+    packagePath?: string
+    /**
+     * @description 只预览不写文件、不发起 HTTP 请求
+     */
+    dryRun?: boolean
+    /**
+     * @description verdaccio 地址，默认 NPM_MIRROR_URL
+     */
+    registry?: string
+    /**
+     * @description verdaccio 用户名
+     */
+    username?: string
+    /**
+     * @description verdaccio 密码
+     */
+    password?: string
+    /**
+     * @description verdaccio JWT token，优先于用户名密码
+     */
+    token?: string
+    /**
+     * @description 跳过 TLS 证书校验
+     */
+    insecure?: boolean
+  }
+
+  export interface OfflineDependencyControllerListTasksRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.TaskListDto
+  }
+
+  export interface OfflineDependencyControllerListTasksParams {
+    /**
+     * @description 任务类型
+     */
+    type?: EnumLists.Type14
+    /**
+     * @description 任务状态
+     */
+    status?: EnumLists.Status5
+    /**
+     * @description 按平台过滤
+     */
+    mirror?: EnumLists.Mirror
+    /**
+     * @description 返回条数上限，1–100
+     */
+    limit?: number
+  }
+
+  export interface OfflineDependencyControllerTaskLogsRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.TaskLogsDto
+  }
+
+  export interface OfflineDependencyControllerTaskLogsParams {
+    /**
+     * @description 任务 ID (UUID)
+     */
+    id: string
+    /**
+     * @description 起始行号
+     */
+    offset?: number
+    /**
+     * @description 读取行数，1–500
+     */
+    limit?: number
+  }
+
+  export interface OfflineDependencyControllerGetTaskRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.TaskDto
+  }
+
+  export interface OfflineDependencyControllerGetTaskParams {
+    /**
+     * @description 任务 ID (UUID)
+     */
+    id: string
+  }
+
+  export interface OfflineDependencyControllerCancelTaskRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.CancelResultDto
+  }
+
+  export interface OfflineDependencyControllerCancelTaskParams {
+    /**
+     * @description 任务 ID (UUID)
+     */
+    id: string
+  }
+
+  export type ROfflineDependencyControllerRemove = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerRemoveRes["data"],
+      OfflineDependencies.OfflineDependencyControllerRemoveRes,
+    ]
+  >
+  export type ROfflineDependencyControllerVerify = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerVerifyRes["data"],
+      OfflineDependencies.OfflineDependencyControllerVerifyRes,
+    ]
+  >
+  export type ROfflineDependencyControllerMirrors = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerMirrorsRes["data"],
+      OfflineDependencies.OfflineDependencyControllerMirrorsRes,
+    ]
+  >
+  export type ROfflineDependencyControllerCollect = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerCollectRes["data"],
+      OfflineDependencies.OfflineDependencyControllerCollectRes,
+    ]
+  >
+  export type ROfflineDependencyControllerGetTask = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerGetTaskRes["data"],
+      OfflineDependencies.OfflineDependencyControllerGetTaskRes,
+    ]
+  >
+  export type ROfflineDependencyControllerPackages = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerPackagesRes["data"],
+      OfflineDependencies.OfflineDependencyControllerPackagesRes,
+    ]
+  >
+  export type ROfflineDependencyControllerDownload = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerDownloadRes["data"],
+      OfflineDependencies.OfflineDependencyControllerDownloadRes,
+    ]
+  >
+  export type ROfflineDependencyControllerBaseline = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerBaselineRes["data"],
+      OfflineDependencies.OfflineDependencyControllerBaselineRes,
+    ]
+  >
+  export type ROfflineDependencyControllerTaskLogs = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerTaskLogsRes["data"],
+      OfflineDependencies.OfflineDependencyControllerTaskLogsRes,
+    ]
+  >
+  export type ROfflineDependencyControllerListTasks = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerListTasksRes["data"],
+      OfflineDependencies.OfflineDependencyControllerListTasksRes,
+    ]
+  >
+  export type ROfflineDependencyControllerCancelTask = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerCancelTaskRes["data"],
+      OfflineDependencies.OfflineDependencyControllerCancelTaskRes,
+    ]
+  >
+  export type ROfflineDependencyControllerImportPackage = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerImportPackageRes["data"],
+      OfflineDependencies.OfflineDependencyControllerImportPackageRes,
+    ]
+  >
+  export type ROfflineDependencyControllerShipmentStatus = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerShipmentStatusRes["data"],
+      OfflineDependencies.OfflineDependencyControllerShipmentStatusRes,
+    ]
+  >
+  export type ROfflineDependencyControllerExportShipment = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerExportShipmentRes["data"],
+      OfflineDependencies.OfflineDependencyControllerExportShipmentRes,
+    ]
+  >
+  export type ROfflineDependencyControllerShipmentPackages = Promise<
+    [
+      any,
+      OfflineDependencies.OfflineDependencyControllerShipmentPackagesRes["data"],
+      OfflineDependencies.OfflineDependencyControllerShipmentPackagesRes,
+    ]
+  >
+}
+
 export namespace RagflowKb {
   export interface RagflowKbControllerListRes {
     /**
@@ -6293,6 +8486,308 @@ export namespace Skills {
   >
   export type RSkillControllerImportArchive = Promise<
     [any, Skills.SkillControllerImportArchiveRes["data"], Skills.SkillControllerImportArchiveRes]
+  >
+}
+
+export namespace AdminAudit {
+  export interface AdminAuditControllerListTaskRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.PaginatedTaskQueryLogDto
+  }
+
+  export interface AdminAuditControllerListTaskParams {
+    /**
+     * @description 任务 ID（精确匹配，UUID 格式）
+     */
+    taskId?: string
+    /**
+     * @description 操作人员用户 ID（精确匹配）
+     */
+    userId?: string
+    /**
+     * @description 查询时间起始（ISO 8601，闭区间包含边界）
+     */
+    startTime?: string
+    /**
+     * @description 查询时间结束（ISO 8601，闭区间包含边界）；不得早于 startTime
+     */
+    endTime?: string
+    /**
+     * @description 结果形态：json（信封）/ stream（文件流）
+     */
+    resultKind?: EnumLists.ResultKind
+    /**
+     * @description 页码，从 1 开始
+     */
+    page?: number
+    /**
+     * @description 每页条数，范围 1–100
+     */
+    pageSize?: number
+  }
+
+  export interface AdminAuditControllerDetailTaskRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.TaskQueryLogDetailDto
+  }
+
+  export interface AdminAuditControllerDetailTaskParams {
+    id: string
+  }
+
+  export interface AdminAuditControllerListSessionRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: __common__.PaginatedSessionHistoryDto
+  }
+
+  export interface AdminAuditControllerListSessionParams {
+    /**
+     * @description 按会话工作目录精确匹配
+     */
+    directory?: string
+    /**
+     * @description 会话创建时间起始（ISO 8601，闭区间）
+     */
+    startTime?: string
+    /**
+     * @description 会话创建时间结束（ISO 8601，闭区间）；不得早于 startTime
+     */
+    endTime?: string
+    /**
+     * @description 页码，从 1 开始
+     */
+    page?: number
+    /**
+     * @description 每页条数，范围 1–100
+     */
+    pageSize?: number
+  }
+
+  export interface AdminAuditControllerDetailSessionRes {
+    /**
+     * @example 200
+     */
+    code: number
+    /**
+     * @example success
+     */
+    message: string
+    data: {
+      /**
+       * @description 会话 ID（v2 表列 id） (oneOf option 2)
+       */
+      id?: string | null
+      /**
+       * @description 会话标题（v2 表列 title） (oneOf option 2)
+       */
+      title?: string | null
+      /**
+       * @description 会话工作目录（v2 表列 directory） (oneOf option 2)
+       */
+      directory?: string | null
+      /**
+       * @description 创建时间（Unix 毫秒）（v2 表列 time_created） (oneOf option 2)
+       */
+      timeCreated?: number | null
+      /**
+       * @description 更新时间（Unix 毫秒）（v2 表列 time_updated） (oneOf option 2)
+       */
+      timeUpdated?: number | null
+      /**
+       * @description 数据代际（v2 表结构） (oneOf option 2)
+       */
+      schemaVersion?: SchemaVersion2
+      /**
+       * @description 会话元数据（JSON 文本）（v2 表列 metadata） (oneOf option 2)
+       */
+      metadata?: string | null
+      /**
+       * @description 消息是否因达到单次上限（500 条）被截断 (oneOf option 2)
+       */
+      messagesTruncated?: boolean
+      /**
+       * @description 部件是否因达到单次上限（500 条）被截断 (oneOf option 2)
+       */
+      partsTruncated?: boolean
+      /**
+       * @description 会话消息列表（session_message，按 seq 升序） (oneOf option 2)
+       */
+      messages?: Array<__common__.SessionV2MessageDto>
+      /**
+       * @description 消息部件列表（session_part，按 ordinal 升序） (oneOf option 2)
+       */
+      parts?: Array<__common__.SessionV2PartDto>
+      /**
+       * @description 所属项目 ID（v2 表列 project_id） (oneOf option 2)
+       */
+      projectId?: string | null
+      /**
+       * @description 所属工作区 ID（v2 表列 workspace_id） (oneOf option 2)
+       */
+      workspaceId?: string | null
+      /**
+       * @description 父会话 ID（v2 表列 parent_id） (oneOf option 2)
+       */
+      parentId?: string | null
+      /**
+       * @description 派生来源会话 ID（v2 表列 fork_session_id） (oneOf option 2)
+       */
+      forkSessionId?: string | null
+      /**
+       * @description 派生边界（v2 表列 fork_boundary） (oneOf option 2)
+       */
+      forkBoundary?: number | null
+      /**
+       * @description 会话短标识（v2 表列 slug） (oneOf option 2)
+       */
+      slug?: string | null
+      /**
+       * @description 会话路径（v2 表列 path） (oneOf option 2)
+       */
+      path?: string | null
+      /**
+       * @description opencode 版本（v2 表列 version） (oneOf option 2)
+       */
+      version?: string | null
+      /**
+       * @description 分享链接（v2 表列 share_url） (oneOf option 2)
+       */
+      shareUrl?: string | null
+      /**
+       * @description 摘要新增行数（v2 表列 summary_additions） (oneOf option 2)
+       */
+      summaryAdditions?: number | null
+      /**
+       * @description 摘要删除行数（v2 表列 summary_deletions） (oneOf option 2)
+       */
+      summaryDeletions?: number | null
+      /**
+       * @description 摘要文件列表（JSON 文本）（v2 表列 summary_files） (oneOf option 2)
+       */
+      summaryFiles?: string | null
+      /**
+       * @description 摘要差异（JSON 文本）（v2 表列 summary_diffs） (oneOf option 2)
+       */
+      summaryDiffs?: string | null
+      /**
+       * @description 累计花费（v2 表列 cost） (oneOf option 2)
+       */
+      cost?: number | null
+      /**
+       * @description 输入 token 数（v2 表列 tokens_input） (oneOf option 2)
+       */
+      tokensInput?: number | null
+      /**
+       * @description 输出 token 数（v2 表列 tokens_output） (oneOf option 2)
+       */
+      tokensOutput?: number | null
+      /**
+       * @description 推理 token 数（v2 表列 tokens_reasoning） (oneOf option 2)
+       */
+      tokensReasoning?: number | null
+      /**
+       * @description 缓存读取 token 数（v2 表列 tokens_cache_read） (oneOf option 2)
+       */
+      tokensCacheRead?: number | null
+      /**
+       * @description 缓存写入 token 数（v2 表列 tokens_cache_write） (oneOf option 2)
+       */
+      tokensCacheWrite?: number | null
+      /**
+       * @description 回滚状态（JSON 文本）（v2 表列 revert） (oneOf option 2)
+       */
+      revert?: string | null
+      /**
+       * @description 权限配置（JSON 文本）（v2 表列 permission） (oneOf option 2)
+       */
+      permission?: string | null
+      /**
+       * @description 使用的 agent（v2 表列 agent） (oneOf option 2)
+       */
+      agent?: string | null
+      /**
+       * @description 使用的模型（v2 表列 model） (oneOf option 2)
+       */
+      model?: string | null
+      /**
+       * @description 繁忙开始时间（Unix 毫秒）（v2 表列 time_busy） (oneOf option 2)
+       */
+      timeBusy?: number | null
+      /**
+       * @description 空闲开始时间（Unix 毫秒）（v2 表列 time_idle） (oneOf option 2)
+       */
+      timeIdle?: number | null
+      /**
+       * @description 最近查看时间（Unix 毫秒）（v2 表列 time_viewed） (oneOf option 2)
+       */
+      timeViewed?: number | null
+      /**
+       * @description 置顶时间（Unix 毫秒）（v2 表列 time_pinned） (oneOf option 2)
+       */
+      timePinned?: number | null
+      /**
+       * @description 空闲结果（v2 表列 idle_outcome） (oneOf option 2)
+       */
+      idleOutcome?: string | null
+      /**
+       * @description 压缩时间（Unix 毫秒）（v2 表列 time_compacting） (oneOf option 2)
+       */
+      timeCompacting?: number | null
+      /**
+       * @description 归档时间（Unix 毫秒）（v2 表列 time_archived） (oneOf option 2)
+       */
+      timeArchived?: number | null
+      /**
+       * @description 挂起时间（Unix 毫秒）（v2 表列 time_suspended） (oneOf option 2)
+       */
+      timeSuspended?: number | null
+      /**
+       * @description 恢复尝试次数（v2 表列 resume_attempts） (oneOf option 2)
+       */
+      resumeAttempts?: number | null
+      /**
+       * @description 排序位置（v2 表列 position） (oneOf option 2)
+       */
+      position?: number | null
+    }
+  }
+
+  export interface AdminAuditControllerDetailSessionParams {
+    sessionId: string
+  }
+
+  export type RAdminAuditControllerListTask = Promise<
+    [any, AdminAudit.AdminAuditControllerListTaskRes["data"], AdminAudit.AdminAuditControllerListTaskRes]
+  >
+  export type RAdminAuditControllerDetailTask = Promise<
+    [any, AdminAudit.AdminAuditControllerDetailTaskRes["data"], AdminAudit.AdminAuditControllerDetailTaskRes]
+  >
+  export type RAdminAuditControllerListSession = Promise<
+    [any, AdminAudit.AdminAuditControllerListSessionRes["data"], AdminAudit.AdminAuditControllerListSessionRes]
+  >
+  export type RAdminAuditControllerDetailSession = Promise<
+    [any, AdminAudit.AdminAuditControllerDetailSessionRes["data"], AdminAudit.AdminAuditControllerDetailSessionRes]
   >
 }
 
@@ -6878,6 +9373,19 @@ export namespace AgentApi {
 
   export interface AgentApiControllerCreateTaskBody extends __common__.CreateTaskDto {}
 
+  export interface AgentApiControllerTaskCallbackParams {
+    /**
+     * @description 插件自签 cb_ 回调凭证（主通道）
+     */
+    credential?: string
+    /**
+     * @description 迁移期旧 HMAC token（仅开关打开时有效）
+     */
+    token?: string
+  }
+
+  export interface AgentApiControllerTaskCallbackBody extends __common__.TaskCallbackDto {}
+
   export interface AgentApiControllerGetTaskRes extends __common__.TaskResultResponse {}
 
   export interface AgentApiControllerGetTaskParams {
@@ -6915,8 +9423,15 @@ export namespace AgentApi {
 
   export interface PromptTemplateControllerUpdateBody extends __common__.UpdateTemplateDto {}
 
+  export interface ModelCatalogControllerListRes extends __common__.ModelCatalogResponse {}
+
+  export interface ModelCatalogControllerListParams {}
+
   export type RAgentApiControllerGetTask = Promise<
     [any, __common__.TaskResultResponse["data"], __common__.TaskResultResponse]
+  >
+  export type RModelCatalogControllerList = Promise<
+    [any, __common__.ModelCatalogResponse["data"], __common__.ModelCatalogResponse]
   >
   export type RPromptTemplateControllerGet = Promise<
     [any, __common__.PromptTemplateResponse["data"], __common__.PromptTemplateResponse]
@@ -6930,6 +9445,8 @@ export namespace AgentApi {
   export type RPromptTemplateControllerList = Promise<
     [any, __common__.PromptTemplateListResponse["data"], __common__.PromptTemplateListResponse]
   >
+  export type AgentApiControllerTaskCallbackParams1 = AgentApiControllerTaskCallbackParams & __common__.TaskCallbackDto
+
   export type RPromptTemplateControllerCreate = Promise<
     [any, __common__.PromptTemplateResponse["data"], __common__.PromptTemplateResponse]
   >
