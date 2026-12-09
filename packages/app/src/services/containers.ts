@@ -108,40 +108,5 @@ export default class Containers extends ApiClient {
     const config: DocReqConfig = { url, method: "get" }
     return this.request<types.RContainersGetAvailableWorkspace>(config)
   }
-
-  /**
-   * @param { String } id 容器的唯一标识符 (UUID)
-   * @summary 查询用户指引状态
-   * @description 返回该容器归属用户的新手引导状态。从未上报过的容器返回 pending，前端据此判断是否需要自动启动引导。仅归属者本人或管理员可查询。
-   */
-  containersControllerGetTourState(id: string) {
-    const config: DocReqConfig = {
-      url: `/containers/${id}/tour`,
-      method: "get",
-    }
-    return this.request<types.RContainersControllerGetTourState>(config)
-  }
-
-  /**
-   * @summary 保存用户指引状态
-   * @description 上报新手引导的当前状态与停留步骤。前端 localStorage 为权威，此处仅做服务端留痕；version 需与前端步骤表版本一致。仅归属者本人或管理员可操作。
-   */
-  containersControllerSaveTourState(params: types.ContainersControllerSaveTourStateParams1) {
-    const { id, ...body } = params
-    const url = `/containers/${id}/tour`
-    const config: DocReqConfig = { url, body, method: "put" }
-    return this.request<types.RContainersControllerSaveTourState>(config)
-  }
-
-  /**
-   * @param { String } id 容器的唯一标识符 (UUID)
-   * @summary 重置用户指引
-   * @description 清空指引状态回到 pending，下次进入页面将重新开始引导。供用户主动重看或运营/客服手动触发。仅归属者本人或管理员可操作。
-   */
-  containersControllerResetTourState(id: string) {
-    const url = `/containers/${id}/tour/reset`
-    const config: DocReqConfig = { url, method: "post" }
-    return this.request<types.RContainersControllerResetTourState>(config)
-  }
 }
 export const containers = new Containers()

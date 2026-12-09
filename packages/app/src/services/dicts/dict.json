@@ -182,7 +182,10 @@
       "get_/admin/session-history": "AdminAuditController_listSessionHistory",
       "get_/admin/session-history/{sessionId}": "AdminAuditController_detailSessionHistory",
       "post_/agent-api/tasks/callback": "AgentApiController_taskCallback",
-      "get_/agent-api/models": "ModelCatalogController_list"
+      "get_/agent-api/models": "ModelCatalogController_list",
+      "get_/tour": "TourController_getTourState",
+      "put_/tour": "TourController_saveTourState",
+      "post_/tour/reset": "TourController_resetTourState"
     },
     "returnTypeNames": {},
     "requestTypeNames": {},
